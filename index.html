@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيد ميلاد سعيد يا إيسو 🎉</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            background-color: #0d0d0d;
+            color: #fff;
+            padding: 16px;
+        }
+
+        /* خلفية الصفحة الرئيسية بصورة شهادات التقدير المعتدلة والواضحة */
+        .bg-wrapper {
+            position: fixed;
+            inset: 0;
+            background-image: url('1000234269.jpg');
+            background-size: cover;
+            background-position: center top;
+            z-index: -2;
+            filter: brightness(0.85);
+        }
+
+        /* طبقة تظليل خفيفة لإبراز الكلام مع بقاء الصورة واضحة */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.72) 100%);
+            z-index: -1;
+        }
+
+        /* زر التحكم في الصوت */
+        .audio-control {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            background: rgba(20, 20, 25, 0.85);
+            border: 1px solid rgba(255, 215, 0, 0.6);
+            color: #ffd700;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 200;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .audio-control.visible {
+            display: flex;
+        }
+
+        /* الكارت الزجاجي الرئيسي */
+        .card {
+            background: rgba(20, 20, 25, 0.52);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            border-radius: 26px;
+            padding: 28px 20px;
+            max-width: 430px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 25px rgba(255, 215, 0, 0.15);
+            animation: floatUp 0.9s ease-out;
+        }
+
+        @keyframes floatUp {
+            from { opacity: 0; transform: translateY(25px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            color: #111;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 5px 16px;
+            border-radius: 50px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.35);
+        }
+
+        h1 {
+            font-family: 'Reem Kufi', sans-serif;
+            font-size: 2rem;
+            color: #ffd700;
+            text-shadow: 0 2px 10px rgba(255, 215, 0, 0.45);
+            margin-bottom: 4px;
+        }
+
+        .nickname {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+
+        .message-box {
+            background: rgba(0, 0, 0, 0.38);
+            border-right: 4px solid #ffd700;
+            border-radius: 14px;
+            padding: 16px 14px;
+            font-size: 1.12rem;
+            line-height: 1.8;
+            color: #f8f8f8;
+            margin-bottom: 22px;
+            font-weight: 600;
+        }
+
+        /* زر المفاجأة */
+        .surprise-btn {
+            background: linear-gradient(135deg, #ffd700 0%, #ff9900 100%);
+            color: #121212;
+            border: none;
+            padding: 14px 24px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            font-family: 'Cairo', sans-serif;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 8px 25px rgba(255, 180, 0, 0.45);
+            transition: transform 0.2s;
+            animation: pulse 2s infinite;
+        }
+
+        .surprise-btn:active {
+            transform: scale(0.96);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.6); }
+            70% { box-shadow: 0 0 0 14px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+
+        /* قسم المفاجأة ومعرض الذكريات (يظهر تحت الرسالة بعد الضغط على الزر) */
+        .surprise-section {
+            display: none;
+            margin-top: 10px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .surprise-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .extra-msg {
+            background: linear-gradient(145deg, rgba(255, 215, 0, 0.15), rgba(255, 140, 0, 0.1));
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 16px;
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #ffe875;
+            font-weight: 600;
+        }
+
+        /* إطار معرض الصور التلقائي */
+        .gallery-box {
+            position: relative;
+            width: 100%;
+            height: 270px;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid #ffd700;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            background-color: #111;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        /* الصور المعتدلة */
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* تعديل دوران الصور المائلة 90 درجة تلقائياً */
+        .slide.rotate-90 img {
+            width: 270px;
+            height: 390px;
+            max-width: none;
+            transform: rotate(90deg);
+            object-fit: cover;
+        }
+
+        .gallery-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.75);
+            color: #ffd700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            z-index: 10;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="sahbi.mp3" loop preload="auto"></audio>
+    <button class="audio-control" id="audioBtn" onclick="toggleAudio()">🔊</button>
+
+    <div class="bg-wrapper"></div>
+    <div class="overlay"></div>
+
+    <div class="card">
+        <div class="badge">✨ يوم مش عادي ✨</div>
+        <h1>إسلام فتحي</h1>
+        <div class="nickname">( إيسو الغالي 👑 )</div>
+
+        <div class="message-box">
+            كل سنة وانت طيب يا اخويا وعقبال مليون سنة وانت بخير وسعادة، وربنا يديمنا لبعض وميحرمنيش منك يا اخويا ❤️
+        </div>
+
+        <button class="surprise-btn" id="openBtn" onclick="revealMemories()">
+            🎁 دوس هنا عشان تشوف مفاجأتك
+        </button>
+
+        <!-- قسم المفاجأة ومعرض الذكريات تحت الرسالة -->
+        <div class="surprise-section" id="memoriesSection">
+            <div class="extra-msg">
+                🎂 أجدع أخ وصاحب في الدنيا! ربنا يحققلك كل اللي بتتمناه السنة دي.. ودي شوية من أحلى ذكرياتنا سوا ❤️🔥
+            </div>
+
+            <div class="gallery-box">
+                <!-- 1. صورة شهادات التقدير -->
+                <div class="slide active">
+                    <img src="1000234269.jpg" alt="ذكرياتنا">
+                </div>
+                <!-- 2. السيلفي -->
+                <div class="slide">
+                    <img src="1000233574.jpg" alt="ذكرياتنا">
+                </div>
+                <!-- 3. صورة الكورنيش (معدلة 90 درجة) -->
+                <div class="slide rotate-90">
+                    <img src="1000233560.jpg" alt="ذكرياتنا">
+                </div>
+                <!-- 4. صورة الشارع (معدلة 90 درجة) -->
+                <div class="slide rotate-90">
+                    <img src="1000233573.jpg" alt="ذكرياتنا">
+                </div>
+                <!-- 5. صورة الكوبري (معدلة 90 درجة) -->
+                <div class="slide rotate-90">
+                    <img src="1000222680.jpg" alt="ذكرياتنا">
+                </div>
+                <!-- 6. صورة السور (معدلة 90 درجة) -->
+                <div class="slide rotate-90">
+                    <img src="1000222679.jpg" alt="ذكرياتنا">
+                </div>
+                <!-- 7. صورة القعدة (معدلة 90 درجة) -->
+                <div class="slide rotate-90">
+                    <img src="1000131053.jpg" alt="ذكرياتنا">
+                </div>
+
+                <div class="gallery-badge">📸 ذكرياتنا السوا (<span id="slideCounter">1</span>/7)</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+        const audioBtn = document.getElementById('audioBtn');
+        const slides = document.querySelectorAll('.slide');
+        const counter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+        let slideInterval;
+
+        window.onload = function() {
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ffd700', '#ff8c00', '#ffffff', '#ff3b3b']
+            });
+        };
+
+        function revealMemories() {
+            // إخفاء الزر وإظهار المفاجأة والمعرض تحت الرسالة
+            document.getElementById('openBtn').style.display = 'none';
+            document.getElementById('memoriesSection').classList.add('active');
+
+            // تشغيل أغنية صاحبي يا صاحبي
+            music.play().then(() => {
+                audioBtn.classList.add('visible');
+                audioBtn.textContent = '🔊';
+            }).catch((err) => {
+                console.log("خطأ في تشغيل الصوت:", err);
+            });
+
+            // إطلاق احتفال إضافي
+            confetti({ particleCount: 90, angle: 60, spread: 65, origin: { x: 0 } });
+            confetti({ particleCount: 90, angle: 120, spread: 65, origin: { x: 1 } });
+
+            // بدء تقليب الصور تلقائياً كل 3 ثوانٍ
+            slideInterval = setInterval(() => {
+                slides[currentSlide].classList.remove('active');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active');
+                counter.textContent = currentSlide + 1;
+            }, 3000);
+        }
+
+        function toggleAudio() {
+            if (music.paused) {
+                music.play();
+                audioBtn.textContent = '🔊';
+            } else {
+                music.pause();
+                audioBtn.textContent = '🔇';
+            }
+        }
+    </script>
+</body>
+</html>
